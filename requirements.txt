@@ -1,0 +1,17 @@
+# Core Pure-MLX Apple Silicon runtime (L3Voice-4B)
+mlx>=0.22.0
+mlx-lm>=0.22.0
+numpy>=1.26.0
+transformers>=4.49.0
+huggingface-hub>=0.27.0
+safetensors>=0.4.5
+soundfile>=0.12.1
+sounddevice>=0.4.7
+
+# Streaming TTS (24 kHz Kokoro-82M)
+kokoro>=0.9.4
+torch>=2.3.0
+
+# Optional: Stage-2 GPU training / VoiceBench & BFCL evaluation
+datasets>=3.0.0
+pytest>=8.0.0

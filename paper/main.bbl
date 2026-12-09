@@ -1,0 +1,200 @@
+\begin{thebibliography}{27}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Ma et~al.(2024)Ma, Yang, Yang, Gao, Wang, Du, Yu, Chen, Zheng, Zhang,
+  and Chen]{ma2024slamasr}
+Ziyang Ma, Guanrou Yang, Yifan Yang, Zhifu Gao, Jiaming Wang, Zhihao Du, Fan
+  Yu, Qian Chen, Siqi Zheng, Shiliang Zhang, and Xie Chen.
+\newblock An embarrassingly simple approach for {LLM} with strong {ASR}
+  capacity.
+\newblock \emph{arXiv preprint arXiv:2402.08846}, 2024.
+
+\bibitem[Tang et~al.(2024)Tang, Yu, Sun, Chen, Tan, Li, Lu, Ma, and
+  Zhang]{tang2024salmonn}
+Changli Tang, Wenyi Yu, Guangzhi Sun, Xianzhao Chen, Tian Tan, Wei Li, Lu~Lu,
+  Zejun Ma, and Chao Zhang.
+\newblock {SALMONN}: Towards generic hearing abilities for large language
+  models.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2024.
+
+\bibitem[Chu et~al.(2024)Chu, Xu, Yang, Wei, Wei, Guo, Leng, Lv, He, Lin,
+  et~al.]{chu2024qwen2audio}
+Yunfei Chu, Jin Xu, Qian Yang, Haojie Wei, Xipin Wei, Zhifang Guo, Yichong
+  Leng, Yuanjun Lv, Jinzheng He, Junyang Lin, et~al.
+\newblock {Qwen2-Audio} technical report.
+\newblock \emph{arXiv preprint arXiv:2407.10759}, 2024.
+
+\bibitem[Wang et~al.(2024)Wang, Li, Fu, Shen, Xie, Li, Sun, and
+  Ma]{wang2024freezeomni}
+Xiong Wang, Yangze Li, Chaoyou Fu, Yunhang Shen, Lei Xie, Ke~Li, Xing Sun, and
+  Long Ma.
+\newblock {Freeze-Omni}: A smart and low latency speech-to-speech dialogue
+  model with frozen {LLM}.
+\newblock \emph{arXiv preprint arXiv:2411.00774}, 2024.
+
+\bibitem[Xu et~al.(2025{\natexlab{a}})Xu, Guo, He, Hu, He, Bai, Chen, Wang,
+  Fan, Dang, Zhang, Wang, Chu, and Lin]{xu2025qwen25omni}
+Jin Xu, Zhifang Guo, Jinzheng He, Hangrui Hu, Ting He, Shuai Bai, Keqin Chen,
+  Jialin Wang, Yang Fan, Kai Dang, Bin Zhang, Xiong Wang, Yunfei Chu, and
+  Junyang Lin.
+\newblock {Qwen2.5-Omni} technical report.
+\newblock \emph{arXiv preprint arXiv:2503.20215}, 2025{\natexlab{a}}.
+
+\bibitem[Yang et~al.(2025{\natexlab{a}})Yang, Kautz, and
+  Hatamizadeh]{yang2025gdn}
+Songlin Yang, Jan Kautz, and Ali Hatamizadeh.
+\newblock Gated delta networks: Improving {Mamba2} with delta rule.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2025{\natexlab{a}}.
+\newblock arXiv preprint arXiv:2412.06464.
+
+\bibitem[Yang et~al.(2025{\natexlab{b}})Yang, Li, Yang, Zhang, Hui, Zheng, Yu,
+  Gao, Huang, Lv, et~al.]{yang2025qwen3}
+An~Yang, Anfeng Li, Baosong Yang, Beichen Zhang, Binyuan Hui, Bo~Zheng, Bowen
+  Yu, Chang Gao, Chengen Huang, Chenxu Lv, et~al.
+\newblock {Qwen3} technical report.
+\newblock \emph{arXiv preprint arXiv:2505.09388}, 2025{\natexlab{b}}.
+
+\bibitem[Grattafiori et~al.(2024)Grattafiori, Dubey, Jauhri, Pandey, Kadian,
+  Al-Dahle, et~al.]{grattafiori2024llama3}
+Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, Abhinav Pandey, Abhishek
+  Kadian, Ahmad Al-Dahle, et~al.
+\newblock The {Llama 3} herd of models.
+\newblock \emph{arXiv preprint arXiv:2407.21783}, 2024.
+
+\bibitem[D{\'e}fossez et~al.(2024)D{\'e}fossez, Mazar{\'e}, Orsini, Amodei,
+  Zeghidour, et~al.]{defossez2024moshi}
+Alexandre D{\'e}fossez, Laurent Mazar{\'e}, Manu Orsini, Am{\'e}lie Amodei,
+  Neil Zeghidour, et~al.
+\newblock {Moshi}: A speech-text foundation model for real-time dialogue.
+\newblock \emph{arXiv preprint arXiv:2410.00037}, 2024.
+
+\bibitem[Xie and Wu(2024)]{xie2024miniomni}
+Zhifei Xie and Changqiao Wu.
+\newblock {Mini-Omni}: Language models can hear, talk while thinking in
+  streaming.
+\newblock \emph{arXiv preprint arXiv:2408.16725}, 2024.
+
+\bibitem[Fang et~al.(2024)Fang, Guo, Zhou, Ma, Zhang, and
+  Feng]{fang2024llamaomni}
+Qingkai Fang, Shoutao Guo, Yan Zhou, Zhengrui Ma, Shaolei Zhang, and Yang Feng.
+\newblock {LLaMA-Omni}: Seamless speech interaction with large language models.
+\newblock \emph{arXiv preprint arXiv:2409.06666}, 2024.
+
+\bibitem[Xu et~al.(2025{\natexlab{b}})Xu, Guo, Hu, Chu, Wang, He, Wang, Shi,
+  et~al.]{xu2025qwen3omni}
+Jin Xu, Zhifang Guo, Hangrui Hu, Yunfei Chu, Xiong Wang, Jinzheng He, Yuxuan
+  Wang, Xian Shi, et~al.
+\newblock {Qwen3-Omni} technical report.
+\newblock \emph{arXiv preprint arXiv:2509.17765}, 2025{\natexlab{b}}.
+
+\bibitem[Roy et~al.(2026)Roy, Raiman, Lee, Ene, Kirby, Kim, Kim, and
+  Catanzaro]{roy2026personaplex}
+Rajarshi Roy, Jonathan Raiman, Sang-gil Lee, Teodor-Dumitru Ene, Robert Kirby,
+  Sungwon Kim, Jaehyeon Kim, and Bryan Catanzaro.
+\newblock {PersonaPlex}: Voice and role control for full duplex conversational
+  speech models.
+\newblock \emph{arXiv preprint arXiv:2602.06053}, 2026.
+
+\bibitem[Balam et~al.(2026)Balam, Bartley, Casanova, Chauhan, Chen, Chen,
+  et~al.]{balam2026voicechat}
+Jagadeesh Balam, Travis~M. Bartley, Edresson Casanova, Sanjay~Singh Chauhan,
+  Chen Chen, Zhehuai Chen, et~al.
+\newblock {NemotronLabs VoiceChat}: An open full-duplex speech-to-speech model
+  with tool calling capabilities.
+\newblock \emph{arXiv preprint arXiv:2609.21967}, 2026.
+
+\bibitem[Li et~al.(2026{\natexlab{a}})Li, Bian, Zhang, Wang, Niu, Zhang, Ma,
+  Shen, Wang, and Wu]{li2026amphionlive}
+Jiaqi Li, Yutong Bian, Yanglin Zhang, Zihao Wang, Wancheng Niu, Luoyuan Zhang,
+  Junjie Ma, Yingda Shen, Yuxiang Wang, and Zhizheng Wu.
+\newblock {AmphionLive}: An open-source full-duplex voice interaction agent.
+\newblock \emph{arXiv preprint arXiv:2612.13684}, 2026{\natexlab{a}}.
+
+\bibitem[Mi et~al.(2026)Mi, Sun, Yang, Fu, and Wang]{mi2026overtone}
+Zhuoyan Mi, Kangle Sun, Yikai Yang, Yujie Fu, and Yuehai Wang.
+\newblock {Overtone}: Fine-grained audio reasoning via diagnostic-driven
+  delayed acoustic fusion.
+\newblock In \emph{Proceedings of the Conference on Empirical Methods in
+  Natural Language Processing (EMNLP)}, 2026.
+
+\bibitem[Gr{\"o}ger et~al.(2026)Gr{\"o}ger, Ouerghemi, Wen, and
+  Brbi{\'c}]{groger2026portal}
+Fabian Gr{\"o}ger, Na{\"e}l Ouerghemi, Shuo Wen, and Maria Brbi{\'c}.
+\newblock Rethinking projector training in multimodal {LLMs}.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2026.
+\newblock arXiv preprint arXiv:2610.18598.
+
+\bibitem[Soo and Pang(1990)]{soo1990pbfdaf}
+J.-S. Soo and K.~K. Pang.
+\newblock Multidelay block frequency domain adaptive filter.
+\newblock \emph{IEEE Transactions on Acoustics, Speech, and Signal Processing},
+  38\penalty0 (2):\penalty0 373--376, 1990.
+
+\bibitem[Li et~al.(2026{\natexlab{b}})Li, Wu, Hou, and Li]{li2026uaf}
+Yadong Li, Guoxin Wu, Haiping Hou, and Biye Li.
+\newblock {UAF}: A unified audio front-end {LLM} for full-duplex speech
+  interaction.
+\newblock \emph{arXiv preprint arXiv:2604.19221}, 2026{\natexlab{b}}.
+
+\bibitem[Wang et~al.(2026)Wang, Zhang, Wang, and Ma]{wang2026pace}
+Shibo Wang, Zicheng Zhang, Libo Wang, and Junfeng Ma.
+\newblock {PACE}: A playback-aligned context engine for {LLM}-based full-duplex
+  voice dialogue.
+\newblock \emph{arXiv preprint arXiv:2608.07631}, 2026.
+
+\bibitem[Lin et~al.(2026)Lin, Chen, Chen, and Lee]{lin2026fullduplexv3}
+Guan-Ting Lin, Chen Chen, Zhehuai Chen, and Hung-yi Lee.
+\newblock {Full-Duplex-Bench-v3}: Benchmarking tool use for full-duplex voice
+  agents under real-world disfluency.
+\newblock \emph{arXiv preprint arXiv:2604.04847}, 2026.
+
+\bibitem[Radford et~al.(2023)Radford, Kim, Xu, Brockman, McLeavey, and
+  Sutskever]{radford2023whisper}
+Alec Radford, Jong~Wook Kim, Tao Xu, Greg Brockman, Christine McLeavey, and
+  Ilya Sutskever.
+\newblock Robust speech recognition via large-scale weak supervision.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2023.
+
+\bibitem[Hoerl and Kennard(1970)]{hoerl1970ridge}
+Arthur~E. Hoerl and Robert~W. Kennard.
+\newblock Ridge regression: Biased estimation for nonorthogonal problems.
+\newblock \emph{Technometrics}, 12\penalty0 (1):\penalty0 55--67, 1970.
+
+\bibitem[Hu et~al.(2022)Hu, Shen, Wallis, Allen-Zhu, Li, Wang, Wang, and
+  Chen]{hu2022lora}
+Edward~J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean
+  Wang, Lu~Wang, and Weizhu Chen.
+\newblock {LoRA}: Low-rank adaptation of large language models.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2022.
+
+\bibitem[Panayotov et~al.(2015)Panayotov, Chen, Povey, and
+  Khudanpur]{panayotov2015librispeech}
+Vassil Panayotov, Guoguo Chen, Daniel Povey, and Sanjeev Khudanpur.
+\newblock {LibriSpeech}: An {ASR} corpus based on public domain audio books.
+\newblock In \emph{IEEE International Conference on Acoustics, Speech and
+  Signal Processing (ICASSP)}, 2015.
+
+\bibitem[Patil et~al.(2025)Patil, Mao, Cheng-Jie~Ji, Yan, Suresh, Stoica, and
+  Gonzalez]{patil2025bfcl}
+Shishir~G. Patil, Huanzhi Mao, Charlie Cheng-Jie~Ji, Fanjia Yan, Vishnu Suresh,
+  Ion Stoica, and Joseph~E. Gonzalez.
+\newblock The {Berkeley Function Calling Leaderboard (BFCL)}: From tool use to
+  agentic evaluation of large language models.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2025.
+
+\bibitem[Chen et~al.(2024)Chen, Yue, Zhang, Gao, Tan, and
+  Li]{chen2024voicebench}
+Yiming Chen, Xianghu Yue, Chen Zhang, Xiaoxue Gao, Robby~T. Tan, and Haizhou
+  Li.
+\newblock {VoiceBench}: Benchmarking {LLM}-based voice assistants.
+\newblock \emph{arXiv preprint arXiv:2410.17196}, 2024.
+
+\end{thebibliography}

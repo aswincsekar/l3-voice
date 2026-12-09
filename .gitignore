@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# macOS
+.DS_Store
+
+# Model weights, audio caches, compiled binaries
+checkpoints/
+artifacts/
+*.wav
+*.flac
+*.mp3
+*.npz
+*.npy
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.gguf
+
+# LaTeX build artifacts
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/arxiv_submission.tar.gz

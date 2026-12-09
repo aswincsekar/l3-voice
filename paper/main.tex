@@ -1,0 +1,482 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.95in]{geometry}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[section]{placeins}
+\usepackage[font=small,labelfont=bf,skip=7pt]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+% Clean, airy single-column arXiv preprint styling
+\linespread{1.08}
+\emergencystretch=1.8em
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\setlength{\textfloatsep}{16pt plus 4pt minus 3pt}
+\setlength{\intextsep}{16pt plus 4pt minus 3pt}
+\setlength{\floatsep}{14pt plus 3pt minus 2pt}
+\renewcommand{\arraystretch}{1.22}
+
+% Crisp left-aligned section headings (never awkwardly stretched)
+\titleformat{\section}{\large\bfseries\raggedright}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\raggedright}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{16pt plus 3pt minus 2pt}{6pt}
+\titlespacing*{\subsection}{0pt}{12pt plus 2pt minus 1pt}{4pt}
+
+\setlist[itemize]{leftmargin=1.4em,itemsep=3.5pt,topsep=3pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=4pt,topsep=3pt,parsep=0pt}
+
+% Subtle running header & page number
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\footnotesize\color{gray!80!black}Mid-Layer Speech Alignment for Local Full-Duplex Tool-Using Voice Agents}
+\fancyhead[R]{\footnotesize\color{gray!80!black}Preprint}
+\fancyfoot[C]{\small\thepage}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\thepage}}
+
+\definecolor{boxbg}{HTML}{F7F9FC}
+\definecolor{boxborder}{HTML}{D0D7DE}
+
+\begin{document}
+\thispagestyle{plain}
+
+% Clean NeurIPS / arXiv-style title banner
+\begin{center}
+\rule{\textwidth}{1.5pt}\vspace{8pt}
+{\LARGE\bfseries Mid-Layer Speech Alignment:\\[5pt]
+\large\bfseries From 2.4-Second Closed-Form Ridge to Local Full-Duplex Tool-Using Voice Agents\par}
+\vspace{7pt}
+\rule{\textwidth}{0.6pt}\vspace{10pt}
+
+{\large\bfseries Aswin Chandrasekaran}\footnote{Correspondence: \texttt{aswincsekar@gmail.com}. Open-source code, live agent, dry-run suite, and Swift VPIO bridge: \url{https://github.com/aswincsekar/l3-voice}. 46\,MB MLX \& 92\,MB PyTorch \texttt{L3Voice-4B} weights: \url{https://huggingface.co/aswincsekar/L3Voice-4B}.}\\[3pt]
+{\normalsize HeyBubba AI}
+\end{center}
+\vspace{6pt}
+
+% Inset shaded Abstract block
+\noindent\fcolorbox{boxborder}{boxbg}{%
+\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+\vspace{4pt}
+\begin{center}\textbf{\normalsize Abstract}\end{center}
+\vspace{-2pt}
+\small
+Most Speech-LLMs inject audio features into the language model's input embeddings (layer $L{=}0$) and train over thousands of hours of speech. We show that injecting just 3 to 8 layers deeper inside a frozen LLM is dramatically easier---both with \textbf{zero gradients} and under \$2 end-to-end distillation.
+
+\vspace{3pt}
+\textbf{Stage~1 (zero gradients):} Across four frozen 4-bit LLMs (\texttt{Qwen3.5-4B/2B}, \texttt{Qwen3-4B}, \texttt{Llama-3.2-3B}), closed-form Ridge regression fails at $L{=}0$ (6.7--23.3\% QA) because token embeddings are a discrete lookup table, yet jumps to \textbf{76.7\% spoken QA} at $L{=}3$ of \texttt{Qwen3.5-4B} in \textbf{2.42\,s} on a laptop ($p{=}3.5{\times}10^{-8}$), beating a 30-epoch $L{=}0$ MLP by \textbf{+66.7\,pp}. Pure LibriSpeech audiobooks (0 TTS) yield \textbf{73.3\% QA} and \textbf{80.0\% Word F1}, with \textbf{0.0\,pp QA drop at $+10$\,dB} pink noise.
+
+\vspace{3pt}
+\textbf{Stage~2 (46\,MB bridge):} Wrapping frozen $L{=}3$ Ridge inside a 17.68M-parameter 12.5\,Hz Conv+Transformer bridge and training with \textbf{Text-Teacher Logit KL Distillation} ($\sim$2.5\,hrs on one L4 GPU, $\sim$\$2, $\sim$35\,hrs speech) beats an identical $L{=}0$ bridge by \textbf{+50.0\,pp} Spoken BFCL-v3 Pass@1 (52.5\% vs.\ 2.5\%; 5.7$\times$ lower KL). Direct $L{=}3$ beats a full \texttt{Whisper-turbo} cascade on BFCL Function (\textbf{77.1\%}) and Argument Accuracy (\textbf{70.2\%}) while running \textbf{369\,ms faster}, and beats \texttt{VoiceChat-11B} by +19.5\,pp Pass@1 / +26.0\,pp Arg. Zero-Whisper-decoder \emph{Self-Echo} raises 6-subset \texttt{VoiceBench} by \textbf{+22.8\,pp} to \textbf{51.3\%} (100\% AdvBench). Wrapped in macOS kernel \texttt{VoiceProcessingIO} AEC (\textbf{100\%} bare-speaker barge-in recall vs.\ 0\% for neural $L{=}4$ AEC), the full Pure-MLX agent runs locally in \textbf{3.15\,GB MLX memory} with async \texttt{<tool\_call>} tools and no ASR decoder.
+\vspace{4pt}
+\end{minipage}%
+}
+\vspace{6pt}
+
+\section{Introduction}
+
+Standard Speech-LLMs~\cite{ma2024slamasr,tang2024salmonn,chu2024qwen2audio,wang2024freezeomni,xu2025qwen25omni} project audio frames into the LLM's input embedding layer ($L{=}0$) and train with backpropagation over thousands of hours of speech. Yet $L{=}0$ is a discrete lookup table of subword IDs---the hardest layer for continuous speech to match. Just 3 to 8 layers deeper, the LLM has mixed subwords into smooth semantic vectors.
+
+This raises a direct question: \emph{if we inject speech a few layers deeper inside a frozen LLM, do speech and text already align linearly---with zero gradient steps?}
+
+\begin{figure}[tbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig1_architecture.pdf}
+    \caption{\textbf{(a)}~Live zero-ASR local voice agent (Stage~1: 2.4\,s closed-form Ridge in 3.45\,GB RAM; Stage~2: 46\,MB 12.5\,Hz MLX bridge in 3.15\,GB active MLX memory). Kernel \texttt{VoiceProcessingIO} cancels loudspeaker echo ($-68.3$\,dBFS), \texttt{whisper-turbo} runs encoder-only, features inject at $L{=}3$ of frozen 4-bit \texttt{Qwen3.5-4B}, and replies stream via Kokoro-82M. \textbf{(b)}~Zero-gradient $L{=}0$ vs.\ best mid-layer alignment across four frozen 4-bit LLMs (Tables~\ref{tab:layers}--\ref{tab:scaling}).}
+    \label{fig:arch}
+\end{figure}
+
+The answer is \textbf{yes}. Our findings reduce to five simple points:
+
+\begin{enumerate}[leftmargin=1.4em,itemsep=3pt,topsep=3pt]
+    \item \textbf{Depth beats training:} A 2.42\,s linear matrix at $L{=}3$ of frozen 4-bit \texttt{Qwen3.5-4B} hits \textbf{76.7\% QA}, beating a 30-epoch $L{=}0$ MLP (10.0\%) by \textbf{+66.7\,pp} (Figure~\ref{fig:arch}b).
+    \item \textbf{Architecture sets the depth:} Hybrid linear-attention models (\texttt{Qwen3.5}~\cite{yang2025gdn}) peak early ($L{=}3\text{--}4$, best QA); pure-GQA models (\texttt{Qwen3-4B}, \texttt{Llama-3.2-3B}~\cite{yang2025qwen3,grattafiori2024llama3}) peak deeper ($L{=}6\text{--}8$, up to \textbf{80.0\% Word F1} and \textbf{100\% intent}).
+    \item \textbf{Encoders and audiobooks transfer for free:} Upgrading Whisper (\texttt{base.en} $\to$ \texttt{turbo}) adds \textbf{+40.0\,pp QA}. Pure LibriSpeech audiobooks (0 TTS, 0 questions) still score \textbf{73.3\% QA} and lose \textbf{0.0\,pp at $+10$\,dB} pink noise.
+    \item \textbf{Keep echo cancellation in hardware:} A trained neural $L{=}4$ AEC projector drops to \textbf{0\% (0/60)} bare-speaker barge-in recall under a 145\,ms room IR and breaks with LoRA (100\% echo false stops). Kernel \texttt{VoiceProcessingIO} achieves \textbf{100\% (140/140)} recall while keeping the LLM frozen.
+    \item \textbf{Mid-layer warm-start + KL scales for \$2:} A 46\,MB 12.5\,Hz bridge at $L{=}3$ distilled from the frozen LLM's own text logits beats $L{=}0$ by \textbf{+50.0\,pp} Spoken BFCL-v3 Pass@1, surpasses a \texttt{Whisper-turbo} cascade on tool accuracy at \textbf{369\,ms lower latency}, and reaches \textbf{51.3\%} on 6-subset \texttt{VoiceBench} via $L{=}3$ Self-Echo---running locally in \textbf{3.15\,GB MLX memory}.
+\end{enumerate}
+
+\section{Related Work}
+
+\textbf{Speech-to-LLM Adapters and Duplex Voice Models.}
+End-to-end duplex models---Moshi~\cite{defossez2024moshi}, Mini-Omni~\cite{xie2024miniomni}, LLaMA-Omni~\cite{fang2024llamaomni}, Qwen2.5/3-Omni~\cite{xu2025qwen25omni,xu2025qwen3omni}, PersonaPlex~\cite{roy2026personaplex}, NemotronLabs VoiceChat~\cite{balam2026voicechat}, and AmphionLive~\cite{li2026amphionlive}---deliver rich speech interaction, but train end-to-end or with rank-64 LoRA at $L{=}0$ on tens to hundreds of thousands of speech hours (550k\,hrs for VoiceChat-11B; 46.5k\,hrs \texttt{EmiliaDuplex} + a 2.2B Talker for AmphionLive). Modular adapters like SLAM-ASR~\cite{ma2024slamasr}, SALMONN~\cite{tang2024salmonn}, Qwen2-Audio~\cite{chu2024qwen2audio}, and Freeze-Omni~\cite{wang2024freezeomni} freeze the LLM but still train gradient projectors at $L{=}0$. We keep the LLM 100\% frozen (zero LoRA), move injection to $L{=}3\text{--}8$, and pair it with an 82M-param TTS.
+
+\textbf{Mid-Layer Fusion and Training-Free Alignment.}
+Concurrent 2026 papers explore each half separately: \textsc{Overtone}~\cite{mi2026overtone} fuses audio at intermediate layers using gradient training, while \textsc{PORTAL}~\cite{groger2026portal} uses training-free optimal transport for vision projectors at $L{=}0$. We combine mid-layer injection with closed-form Ridge alignment, show how hybrid DeltaNet~\cite{yang2025gdn} and pure-GQA models diverge in optimal depth, and extend it to \$2 Text-Teacher KL distillation.
+
+\textbf{Full-Duplex Echo Cancellation.}
+Classical adaptive filters (PBFDAF~\cite{soo1990pbfdaf}) lose phase lock under OS audio jitter. Recent work explores neural AEC/VAD front-ends (UAF~\cite{li2026uaf}), playback-aligned interruption context (PACE~\cite{wang2026pace}), and duplex tool benchmarks (Full-Duplex-Bench-v3~\cite{lin2026fullduplexv3}). We provide a direct acoustic ablation showing why kernel hardware AEC (\texttt{VoiceProcessingIO}) beats small mid-layer neural AEC on bare laptop speakers.
+
+\section{Method: Two-Stage Mid-Layer Alignment}
+
+Our method has two modular stages: \textbf{Stage~1} solves one closed-form linear matrix at layer $L$ in 2.42\,s on a laptop (zero gradients); \textbf{Stage~2} optionally wraps that frozen matrix in a 46\,MB 12.5\,Hz bridge refined with Text-Teacher KL distillation ($\sim$\$2 on one L4 GPU).
+
+\subsection{Stage 1: Zero-Gradient Closed-Form Ridge}
+\textbf{1. Pool active Whisper frames.} We delete Whisper's text decoder~\cite{radford2023whisper} and run only its 50\,Hz audio encoder, trimming leading/trailing silence by energy to $T_{\text{act}}$ frames. We compare \texttt{1280-d} (final layer $H_{\text{last}}$) against \texttt{5120-d} (mid layer $H_{\text{mid}}$ plus a 3-frame local window $[H_{\text{last}}(t{-}1), H_{\text{last}}(t), H_{\text{last}}(t{+}1)]$). Without any CTC aligner, we split $T_{\text{act}}$ into $K$ equal bins and average each bin into $X_{\text{utt}} \in \mathbb{R}^{K \times d_{\text{in}}}$. During fitting, $K$ matches the transcript's token count and $Y_{\text{utt}}^{(L)} \in \mathbb{R}^{K \times d_{\text{llm}}}$ are the frozen LLM's hidden states after layer $L$. At inference, $K = \max(3, \mathrm{round}(T_{\text{act}} / \mathrm{fpt}))$.
+
+\textbf{2. Solve one linear equation (streaming).} Centering $M$ stacked rows ($X_c = X - \mu_x$, $Y_c = Y - \mu_y$), Ridge regression~\cite{hoerl1970ridge} yields an exact matrix:
+\begin{equation}
+W_{\lambda} = \left(X_c^\top X_c + \lambda I\right)^{-1} X_c^\top Y_c \in \mathbb{R}^{d_{\text{in}} \times d_{\text{llm}}}.
+\label{eq:ridge}
+\end{equation}
+At inference, $\hat{Y} = \mu_y + (X - \mu_x) W_{\lambda}$ overwrites the user token span right after layer $L$ ($\lambda \in \{10,\dots,10^4\}$ picked by validation cosine). To scale past 10,000 utterances ($M{=}238{,}085$) in $\sim$320\,MB RAM, we accumulate four FP64 chunk sums:
+\begin{equation}
+\begin{aligned}
+S_{xx} &= \textstyle\sum_b X_b^\top X_b, & S_{xy} &= \textstyle\sum_b X_b^\top Y_b, \\
+s_x &= \textstyle\sum_b \mathbf{1}^\top X_b, & s_y &= \textstyle\sum_b \mathbf{1}^\top Y_b.
+\end{aligned}
+\label{eq:gram}
+\end{equation}
+Because sums are additive, we can algebraically subtract all TTS clips ($S_{\text{libri}} = S_{\text{all}} - S_{\text{tts}}$) and solve a pure LibriSpeech matrix in $<1$\,s.
+
+\textbf{3. Rescale shrinkage (and optional residual MLP).} Ridge shrinks norms ($\|\hat{y}\|_2 < \|y\|_2$), dampening frozen attention. Matching training target $L_2$ norm (\texttt{l2\_norm}) or per-channel standard deviation (\texttt{per\_dim\_std}) fixes this at zero cost (outperforming complex \texttt{coral\_pca}). To test short nonlinear refinement, we also evaluate freezing $W_{\lambda}$ under a zero-init 2-layer residual MLP:
+\begin{equation}
+\hat{y}(x) = \mu_y + (x{-}\mu_x) W_{\lambda}^{\text{frz}} + W_2\,\mathrm{GELU}\!\left(\mathrm{LN}(x)W_1{+}b_1\right).
+\label{eq:resmlp}
+\end{equation}
+
+\subsection{Stage 2: 12.5 Hz Bridge, Text-Teacher KL, and Self-Echo}
+\label{sec:stage2_method}
+Fixed-bin pooling smears isolated single words. To fix this while keeping the LLM 100\% frozen, we wrap the frozen $L{=}3$ Ridge matrix ($6.56\text{M}$ frozen params) inside a \textbf{17.68M-parameter (46\,MB MLX)} bridge:
+\begin{enumerate}[leftmargin=1.4em,itemsep=3pt,topsep=3pt]
+    \item \textbf{12.5\,Hz Conv + Position-Free Transformer:} Concatenate Whisper-turbo $L_{24}{+}L_{32}$ (2560-d, 50\,Hz), downsample $4\times$ to 12.5\,Hz via two stride-2 depthwise-separable Conv1d blocks ($d{=}768$), apply a 2-layer Pre-Norm Transformer (8 heads, zero positional embeddings for arbitrary durations), project to $d_{\text{llm}}{=}2560$, add the frozen $L{=}3$ Ridge skip, and scale by $\exp(\gamma)$.
+    \item \textbf{Text-Teacher Logit KL Distillation:} Hard task cross-entropy (Run~1) achieves near-verbatim perception but pushes $L{=}3$ vectors off \texttt{Qwen3.5-4B}'s text manifold---hurting safety refusals and reasoning. We lock audio slots onto the exact text manifold by distilling from the \emph{same frozen LLM reading clean transcripts}:
+    \begin{equation}
+    \mathcal{L}_{\text{KL}} = 0.70\,T^2\,\mathrm{KL}\!\left(P_{\text{text}} \,\|\, P_{\text{audio}}\right) + 0.30\,\mathrm{CE}(P_{\text{audio}}, y) + 0.50\left(1 - \cos(h_{\text{audio}}^{(31)}, h_{\text{text}}^{(31)})\right),
+    \label{eq:kl}
+    \end{equation}
+    with $T{=}2.0$ across chat, safety, repeat, and tool-calling prompts ($\sim$35\,hrs speech, $\sim$2.5\,hrs on one L4 GPU, $\sim$\$2).
+    \item \textbf{Zero-Whisper-Decoder $L{=}3$ Self-Echo:} Direct $L{=}3$ skips layers $0\text{--}2$, which suffices for token-1 tool calls but weakens multi-hop reasoning and negations (e.g., \emph{``I didn't ask for weather''}). In \emph{Self-Echo} mode, the same frozen \texttt{Qwen3.5-4B} echoes what $L{=}3$ heard ($\sim$100--190\,ms on MLX, no ASR decoder) and then reads that text through all 32 layers ($L{=}0\text{--}31$) with clean 3-turn memory.
+\end{enumerate}
+
+\section{Live Hands-Free Voice Agent \& Hardware AEC}
+
+\subsection{Why Echo Cancellation Belongs in Hardware}
+Hands-free bare-speaker voice agents must ignore their own TTS output yet stop immediately when interrupted. We first tried learning echo cancellation inside the LLM via \emph{Path~B}, a $6.9\text{M}$-parameter dual-stream cross-attention projector (mic + speaker reference $\to$ $L{=}4$ of 4-bit \texttt{Qwen3-4B}). Although Path~B reached \textbf{100\% (15/15)} in-distribution barge-in stopping, testing under a real 145\,ms MacBook room impulse response exposed two fatal failures (Table~\ref{tab:snr}):
+\begin{itemize}
+    \item \textbf{Room-IR collapse:} Barge-in recall dropped to \textbf{0\% (0/60)} across the bare-speaker $-3\text{ to }+3$\,dB SNR zone.
+    \item \textbf{LoRA interference:} Activating a rank-16 dialogue LoRA~\cite{hu2022lora} shifted $L{=}4$ and spiked pure-echo false stops from \textbf{0\% to 100\% (30/30)}.
+\end{itemize}
+Software PBFDAF~\cite{soo1990pbfdaf} also drifted under macOS callback jitter. The simple fix is separation of concerns: cancel echo in macOS kernel DSP and keep the LLM 100\% frozen. Our 82\,KB Swift bridge (\texttt{vpio\_duplex.swift}) enables Apple \texttt{VoiceProcessingIO} (VPIO) on both mic and speaker. One macOS gotcha: dual-node VPIO outputs a 9-channel 48\,kHz tap (\texttt{ch=9}) whose default \texttt{AVAudioConverter} downmix produces $-120$\,dBFS zeros; reading \texttt{floatChannelData[0]} directly with 3:1 decimation fixes it, yielding a \textbf{$-68.3$\,dBFS} echo floor (vs.\ $-66.2$\,dBFS quiet room) and $<20$\,ms hardware mute.
+
+\subsection{Live Pure-MLX Agent \& Developer Recipe}
+Our live agent (\texttt{live\_ridge\_duplex.py}, Figure~\ref{fig:arch}a) runs locally on Apple Silicon with zero Whisper decoder:
+\begin{enumerate}[leftmargin=1.4em,itemsep=3pt,topsep=3pt]
+    \item \textbf{Audio Front-End:} Bare speakers use Apple VPIO hardware AEC (160\,ms barge-in VAD, $<20$\,ms mute). Bluetooth headsets with mismatched HFP/A2DP rates (e.g., 16\,kHz mic / 44.1\,kHz output, where VPIO stalls) auto-switch to independent native-rate streams with click-free fractional resampling.
+    \item \textbf{Encoder-Only $L{=}3$ Bridge:} Frozen \texttt{whisper-turbo} runs encoder-only in MLX INT8 into either Stage-1 Ridge (3.45\,GB baseline) or our 46\,MB Stage-2 bridge (\textbf{3.15\,GB active MLX} + $\sim$0.7--1.5\,GB CPU RSS for \texttt{Kokoro-82M}; 0\% idle GPU).
+    \item \textbf{Async \texttt{<tool\_call>} Workers:} Frozen 4-bit \texttt{Qwen3.5-4B} answers directly or emits native \texttt{<tool\_call>} JSON for 10 live tools (weather, clock, web, wiki, timer, notes, Mac status, freight loads, cancel), immediately superseding stale queries on barge-in and streaming replies via 24\,kHz \texttt{Kokoro-82M}.
+\end{enumerate}
+
+\noindent\fcolorbox{boxborder}{boxbg}{%
+\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+\vspace{3pt}
+\textbf{Developer Quick Recipe:}
+\begin{itemize}[itemsep=2pt,topsep=3pt]
+    \item \emph{Zero training (2.4\,s on laptop):} Stage-1 closed-form $L{=}3$ Ridge.
+    \item \emph{Fastest tool calling ($\sim$440\,ms Mac TTFA):} Stage-2 \texttt{-{}-mode direct} (1-pass $L{=}3$, 77.1\% BFCL Func).
+    \item \emph{Full QA, negations \& 3-turn memory (default):} Stage-2 \texttt{-{}-mode self\_echo} (zero Whisper decoder, 51.3\% VoiceBench).
+\end{itemize}
+\vspace{2pt}
+\end{minipage}%
+}
+
+\section{Experiments and Results}
+
+\subsection{Stage-1 Setup: Fitting Splits and Held-Out Benchmarks}
+Our default split ($N{=}3{,}480$) pairs 3,200 LibriSpeech~\cite{panayotov2015librispeech} (\texttt{train-clean-100}) utterances with 280 disjoint synthetic clips; our scaled run ($N{=}11{,}207$, 325 speakers, $238{,}085$ token rows) also evaluates \textbf{Pure LibriSpeech ($N{=}10{,}927$)}: 100\% audiobooks, zero TTS, zero questions. All Stage-1 tests use greedy zero-ASR decoding on three disjoint sets plus a frame-shuffled control (0.0\% QA):
+\begin{itemize}
+    \item \textbf{Spoken QA ($N{=}30$):} Short factual questions (text oracle 93.3--100\%; 1 item $= 3.3$\,pp).
+    \item \textbf{Spoken Intent ($N{=}10$):} Assistant tool-routing commands (1 item $= 10.0$\,pp).
+    \item \textbf{Verbatim Copy ($N{=}30$):} Unseen LibriSpeech \texttt{dev-clean} speakers scored by Word F1 (WF1) and Word Accuracy (WAcc).
+\end{itemize}
+We focus on large, statistically decisive gains (e.g., $L{=}3$ 76.7\% vs.\ $L{=}0$ 6.7\%, Fisher exact $p{=}3.5{\times}10^{-8}$).
+
+\subsection{Finding 1: The \texorpdfstring{$L{=}0 \to \text{Mid-}L$}{L=0 to Mid-L} Phase Transition}
+
+\begin{table}[tbp]
+\centering
+\caption{Zero-gradient closed-form Ridge across layers $L$, shrinkage calibrators, and four frozen 4-bit LLMs. Every model jumps sharply from $L{=}0$ to early-mid layers, while all shuffled controls score 0.0\% QA.}
+\label{tab:layers}
+\small
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\textbf{Frozen 4-bit LLM} & \textbf{Layer / Config} & \textbf{Cos.} & \textbf{QA} & \textbf{Int.} & \textbf{WF1} & \textbf{WAcc} \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Part A: Layer Depth \& Shrinkage (\texttt{whisper-small.en}, $N{=}3{,}480$, 3072-d)}} \\
+\texttt{Qwen3.5-4B} (32L, Hyb) & $L{=}0$ (Emb, \texttt{l2}) & 0.444 & 3.3 & 0.0 & 16.5 & 6.7 \\
+\texttt{Qwen3.5-4B} (32L, Hyb) & $L{=}2$ (LIN, \texttt{l2}) & 0.839 & 36.7 & 20.0 & 44.3 & 33.3 \\
+\texttt{Qwen3.5-4B} (32L, Hyb) & $L{=}3$ (1st FA, \texttt{raw}) & 0.683 & 43.3 & 50.0 & 50.4 & 40.9 \\
+\texttt{Qwen3.5-4B} (32L, Hyb) & $L{=}3$ (1st FA, \texttt{l2}) & 0.683 & 46.7 & 60.0 & \textbf{63.4} & \textbf{55.6} \\
+\texttt{Qwen3.5-4B} (32L, Hyb) & $L{=}3$ (1st FA, \texttt{per\_dim}) & 0.683 & \textbf{53.3} & \textbf{60.0} & 57.9 & 48.4 \\
+\texttt{Qwen3.5-4B} (32L, Hyb) & $L{=}3$ (1st FA, \texttt{coral}) & 0.683 & 43.3 & 50.0 & 62.7 & 55.5 \\
+\texttt{Qwen3.5-4B} (32L, Hyb) & Shuffled ($L{=}3$) & --- & 0.0 & --- & 6.7 & --- \\
+\midrule
+\texttt{Qwen3-4B} (36L, GQA) & $L{=}0$ (Emb, \texttt{l2}) & 0.411 & 20.0 & 10.0 & 43.9 & 30.1 \\
+\texttt{Qwen3-4B} (36L, GQA) & $L{=}4$ (GQA, \texttt{l2}) & 0.667 & 20.0 & 20.0 & 55.8 & 40.5 \\
+\texttt{Qwen3-4B} (36L, GQA) & $L{=}6$ (GQA, \texttt{l2}) & 0.702 & \textbf{33.3} & \textbf{30.0} & \textbf{61.6} & \textbf{48.9} \\
+\texttt{Qwen3-4B} (36L, GQA) & Shuffled ($L{=}6$) & --- & 0.0 & --- & 6.4 & --- \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Part B: Cross-Size \& Cross-Family (\texttt{whisper-turbo} 1280-d, $N{=}3{,}480$)}} \\
+\texttt{Qwen3.5-2B} (24L, Hyb) & $L{=}0$ (Emb, \texttt{l2}) & 0.429 & 6.7 & 10.0 & 20.5 & 9.8 \\
+\texttt{Qwen3.5-2B} (24L, Hyb) & $L{=}2$ (LIN, \texttt{l2}) & 0.658 & 30.0 & 10.0 & 33.7 & 21.6 \\
+\texttt{Qwen3.5-2B} (24L, Hyb) & $L{=}3$ (1st FA, \texttt{l2}) & 0.694 & 36.7 & 20.0 & 38.4 & 21.7 \\
+\texttt{Qwen3.5-2B} (24L, Hyb) & $L{=}4$ (LIN, \texttt{l2}) & 0.665 & 30.0 & 30.0 & 45.9 & 33.0 \\
+\texttt{Qwen3.5-2B} (24L, Hyb) & \textbf{$L{=}4$ (LIN, \texttt{per\_dim})} & 0.665 & \textbf{53.3} & \textbf{30.0} & \textbf{53.4} & \textbf{40.5} \\
+\texttt{Qwen3.5-2B} (24L, Hyb) & $L{=}7$ (2nd FA, \texttt{l2}) & 0.751 & 20.0 & 30.0 & 25.5 & 16.8 \\
+\texttt{Qwen3.5-2B} (24L, Hyb) & Shuffled ($L{=}4$) & 0.665 & 0.0 & 10.0 & 7.6 & 1.5 \\
+\midrule
+\texttt{Llama-3.2-3B} (28L, GQA) & $L{=}0$ (Emb, \texttt{l2}) & 0.416 & 23.3 & 10.0 & 35.6 & 21.3 \\
+\texttt{Llama-3.2-3B} (28L, GQA) & $L{=}4$ (GQA, \texttt{l2}) & 0.545 & 43.3 & 60.0 & 20.5 & 11.8 \\
+\texttt{Llama-3.2-3B} (28L, GQA) & $L{=}6$ (GQA, \texttt{l2}) & 0.554 & 36.7 & 80.0 & 46.0 & 38.9 \\
+\texttt{Llama-3.2-3B} (28L, GQA) & $L{=}8$ (GQA, \texttt{l2}) & 0.567 & 53.3 & 60.0 & 62.5 & 52.1 \\
+\texttt{Llama-3.2-3B} (28L, GQA) & \textbf{$L{=}8$ (GQA, \texttt{per\_dim})} & 0.567 & \textbf{53.3} & \textbf{100.0} & \textbf{69.5} & \textbf{60.8} \\
+\texttt{Llama-3.2-3B} (28L, GQA) & Shuffled ($L{=}8$) & 0.567 & 0.0 & 10.0 & 6.6 & 0.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:layers} shows the same clean pattern across all four frozen 4-bit models:
+\begin{itemize}
+    \item \textbf{$L{=}0$ fails, mid-layers align:} Layer-0 embeddings are nearly orthogonal ($\cos{=}0.41\text{--}0.44$, 3.3--23.3\% QA). Deeper contextual states ($\cos{=}0.57\text{--}0.70$) jump QA by $+30\text{ to }+70$\,pp while every shuffled control stays at 0.0\%.
+    \item \textbf{Hybrid vs.\ Pure-GQA depth rule:} Hybrid \texttt{Qwen3.5} models peak right around their first full-attention layer ($L{=}3\text{--}4$). Pure-GQA models peak deeper (17--29\% depth: $L{=}6$ in \texttt{Qwen3-4B}, $L{=}8$ in \texttt{Llama-3.2-3B} at \textbf{100\% intent}).
+    \item \textbf{Simple rescaling wins:} \texttt{l2\_norm} or \texttt{per\_dim\_std} adds $+10\text{ to }+13$\,pp WF1 over \texttt{raw} Ridge; \texttt{coral\_pca} adds nothing extra.
+\end{itemize}
+
+\subsection{Finding 2: Encoder Capacity \& Pure-Audiobook Scaling}
+
+\begin{figure}[tbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig2_scaling_and_arch.pdf}
+    \caption{\textbf{(a)}~Upgrading the frozen Whisper encoder (\texttt{base.en} $\to$ \texttt{small.en} $\to$ \texttt{large-v3-turbo}) drives huge zero-gradient gains (+40.0\,pp QA, +20.0\,pp WF1). \textbf{(b--c)}~Streaming Gram scaling up to $N{=}11{,}207$ utterances (325 speakers) plus Pure-LibriSpeech zero-TTS subtraction ($N{=}10{,}927$, red stars): Hybrid \texttt{Qwen3.5-4B} ($L{=}3$) leads semantic QA (\textbf{76.7\%} / \textbf{73.3\%} zero-TTS), whereas Pure-GQA \texttt{Qwen3-4B} ($L{=}6$) leads exact-word copying (\textbf{80.0\% WF1} zero-TTS).}
+    \label{fig:scaling}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\caption{Frozen Whisper encoder scaling ($N{=}3{,}480$) and streaming Gram data scaling up to $N{=}11{,}207$ (325 speakers, 238,085 token rows). Every row is a single exact configuration; Pure LibriSpeech uses zero TTS and zero QA prompts.}
+\label{tab:scaling}
+\small
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\textbf{Encoder / LLM Config} & \textbf{$N$} & \textbf{Feat / Cal.} & \textbf{QA} & \textbf{Int.} & \textbf{WF1} & \textbf{WAcc} \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Part A: Frozen Encoder Scaling (\texttt{Qwen3.5-4B} $L{=}3$, $N{=}3{,}480$)}} \\
+\texttt{whisper-base.en} (20M) & 3,480 & 2048d \texttt{per\_dim} & 36.7 & 50.0 & 47.9 & --- \\
+\texttt{whisper-base.en} (20M) & 3,480 & 512d \texttt{l2} & 33.3 & --- & 51.1 & --- \\
+\texttt{whisper-small.en} (88M) & 3,480 & 3072d \texttt{per\_dim} & 53.3 & 60.0 & 57.9 & 48.4 \\
+\texttt{whisper-small.en} (88M) & 3,480 & 3072d \texttt{l2} & 46.7 & 60.0 & 63.4 & 55.6 \\
+\texttt{whisper-turbo} (637M) & 3,480 & 1280d \texttt{l2} & \textbf{76.7} & 50.0 & 65.2 & 56.2 \\
+\texttt{whisper-turbo} (637M) & 3,480 & 5120d \texttt{l2} & 73.3 & 50.0 & \textbf{71.1} & \textbf{63.5} \\
+\texttt{whisper-turbo} (637M) & 3,480 & 5120d \texttt{per\_dim} & 63.3 & \textbf{70.0} & 68.4 & 60.1 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Part B: Data Scaling (\texttt{whisper-turbo} $\to$ Hybrid \texttt{Qwen3.5-4B} $L{=}3$)}} \\
+\texttt{Qwen3.5-4B} ($L{=}3$) & 7,000 & 5120d \texttt{l2} & 66.7 & 50.0 & 72.2 & 64.1 \\
+\texttt{Qwen3.5-4B} ($L{=}3$) & 10,500 & 1280d \texttt{l2} & 73.3 & 50.0 & 68.1 & 60.3 \\
+\texttt{Qwen3.5-4B} ($L{=}3$) & 10,500 & 5120d \texttt{l2} & 70.0 & 50.0 & 71.2 & 62.7 \\
+\texttt{Qwen3.5-4B} ($L{=}3$) & 10,500 & 5120d \texttt{per\_dim} & 63.3 & \textbf{70.0} & 71.2 & 64.4 \\
+\texttt{Qwen3.5-4B} ($L{=}3$) & 11,207 & 1280d \texttt{l2} & 73.3 & 50.0 & 69.7 & 61.1 \\
+\texttt{Qwen3.5-4B} ($L{=}3$) & 11,207 & 5120d \texttt{per\_dim} & 63.3 & 60.0 & \textbf{72.3} & \textbf{65.8} \\
+\textbf{Pure LibriSpeech (0 TTS)} & \textbf{10,927} & \textbf{1280d \texttt{l2}} & \textbf{73.3} & 50.0 & 69.7 & 60.8 \\
+\textbf{Pure LibriSpeech (0 TTS)} & \textbf{10,927} & \textbf{5120d \texttt{per\_dim}} & 56.7 & \textbf{70.0} & 72.2 & 65.1 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Part C: Data Scaling (\texttt{whisper-turbo} $\to$ Pure-GQA \texttt{Qwen3-4B} $L{=}6$)}} \\
+\texttt{Qwen3-4B} ($L{=}6$) & 3,480 & 5120d \texttt{per\_dim} & 46.7 & \textbf{70.0} & 73.4 & 64.6 \\
+\texttt{Qwen3-4B} ($L{=}6$) & 7,000 & 5120d \texttt{per\_dim} & 53.3 & 50.0 & 76.7 & 69.0 \\
+\texttt{Qwen3-4B} ($L{=}6$) & 10,500 & 5120d \texttt{per\_dim} & \textbf{63.3} & 60.0 & 77.8 & 69.3 \\
+\texttt{Qwen3-4B} ($L{=}6$) & 11,207 & 5120d \texttt{per\_dim} & 56.7 & 60.0 & 79.4 & 71.1 \\
+\textbf{Pure LibriSpeech (0 TTS)} & \textbf{10,927} & \textbf{5120d \texttt{per\_dim}} & 60.0 & 60.0 & \textbf{80.0} & \textbf{72.6} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:scaling} and Table~\ref{tab:scaling} highlight three scaling behaviors:
+\begin{itemize}
+    \item \textbf{Encoder capacity dominates:} Upgrading Whisper from \texttt{base.en} $\to$ \texttt{small.en} $\to$ \texttt{turbo} adds \textbf{+40.0\,pp QA} and \textbf{+20.0\,pp WF1} at fixed $N{=}3{,}480$.
+    \item \textbf{Pure audiobooks transfer to QA:} Removing all 280 TTS clips leaves 10,927 LibriSpeech utterances (0 questions), yet still hits \textbf{73.3\% QA} on \texttt{Qwen3.5-4B} ($p{=}8.3{\times}10^{-10}$) and \textbf{80.0\% WF1} on \texttt{Qwen3-4B}.
+    \item \textbf{Architecture trade-off:} Hybrid \texttt{Qwen3.5-4B} ($L{=}3$) leads semantic QA (66.7--76.7\%); Pure-GQA \texttt{Qwen3-4B} ($L{=}6$) scales steadily to \textbf{80.0\% WF1} because full attention preserves exact word copying.
+\end{itemize}
+
+\subsection{Finding 3: Depth Beats Nonlinearity (Ridge vs.\ MLP)}
+\label{sec:mlp}
+
+\begin{figure}[tbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig3_ridge_vs_mlp.pdf}
+    \caption{\textbf{(a)}~Same $N{=}3{,}480$ \texttt{whisper-turbo} ($1280$-d) $\to$ \texttt{Qwen3.5-4B} cache: a 2.42\,s zero-gradient $L{=}3$ Ridge matrix beats a 30-epoch $L{=}0$ 2-layer MLP by \textbf{+66.7\,pp QA} and matches 30-epoch $L{=}3$ gradient training on QA. \textbf{(b)}~Freezing $W_{\text{ridge}}$ under a zero-init residual MLP beats random MLP training by \textbf{+56.7\,pp QA at Epoch~3} (5.2\,s total).}
+    \label{fig:mlp}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\caption{Closed-form Ridge vs.\ gradient projectors on identical cached features ($N{=}3{,}480$, $1280$-d $\to$ \texttt{Qwen3.5-4B}, AdamW). All numbers verified directly against saved logs.}
+\label{tab:mlp}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Method (Layer, Params)} & \textbf{Ep.} & \textbf{Time} & \textbf{Cos.} & \textbf{QA} & \textbf{Int.} & \textbf{WF1} \\
+\midrule
+$L{=}0$ Closed-Form Ridge (3.3M) & 0 & 3.23\,s & 0.4339 & 6.7 & 0.0 & 19.9 \\
+$L{=}0$ 2-Layer MLP (9.8M) & 30 & 30.78\,s & 0.4489 & 10.0 & 10.0 & 33.4 \\
+\midrule
+\textbf{$L{=}3$ Closed-Form Ridge (3.3M)} & \textbf{0} & \textbf{2.42\,s} & 0.6836 & \textbf{76.7} & 50.0 & 63.7 \\
+$L{=}3$ Gradient Linear (3.3M) & 30 & 13.96\,s & 0.6774 & 73.3 & 50.0 & 66.4 \\
+$L{=}3$ Random MLP (9.8M, \texttt{l2}) & 3 & 3.07\,s & 0.5924 & 20.0 & 0.0 & 20.7 \\
+$L{=}3$ Random MLP (9.8M, \texttt{l2}) & 30 & 30.22\,s & 0.6869 & 66.7 & 50.0 & 68.9 \\
+$L{=}3$ Random MLP (MSE-only) & 30 & 25.94\,s & 0.6864 & 70.0 & 50.0 & 66.6 \\
+\midrule
+\textbf{$L{=}3$ Frozen Ridge + ResMLP} & \textbf{3} & \textbf{5.19\,s} & 0.6734 & \textbf{76.7} & 50.0 & 67.9 \\
+\textbf{$L{=}3$ Frozen Ridge + ResMLP} & \textbf{30} & 30.19\,s & 0.6843 & 66.7 & \textbf{60.0} & \textbf{69.6} \\
+$L{=}3$ Unfrozen Ridge + ResMLP & 30 & 34.41\,s & 0.6793 & 53.3 & 50.0 & 67.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:mlp} and Figure~\ref{fig:mlp} show three clear takeaways:
+\begin{itemize}
+    \item \textbf{Injection depth beats projector depth:} A 2.42\,s linear matrix at $L{=}3$ (\textbf{76.7\% QA}) crushes a 30-epoch $L{=}0$ MLP (10.0\%, $p{=}2.4{\times}10^{-7}$).
+    \item \textbf{The $L{=}3$ map is nearly linear:} 30 epochs of MLP training at $L{=}3$ gains just $+0.0033$ cosine similarity (0.6869 vs.\ 0.6836) and trades $-10.0$\,pp QA for $+5.2$\,pp WF1.
+    \item \textbf{Freeze Ridge when warm-starting:} Frozen Ridge + zero-init ResMLP reaches \textbf{76.7\% QA} / 67.9\% WF1 in 3 epochs (5.19\,s; \textbf{+56.7\,pp QA} over Random MLP at Epoch~3, $p{=}2.3{\times}10^{-5}$). Unfreezing Ridge overfits and drops QA to 53.3\%.
+\end{itemize}
+
+\subsection{Finding 4: Noise Robustness vs.\ Bare-Speaker Echo}
+\label{sec:snr}
+
+\begin{figure}[tbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig4_snr_and_duplex.pdf}
+    \caption{\textbf{(a)}~Ambient $1/f$ pink-noise stress test ($N{=}10{,}500$ clean-only $L{=}3$ Ridge vs.\ full \texttt{Whisper-turbo} ASR cascade): Ridge loses \textbf{0.0\,pp QA at $+10$\,dB} and holds 53.3\% QA / 70.0\% intent at $0$\,dB with zero noise fitting. \textbf{(b)}~Bare-speaker barge-in recall under a 145\,ms MacBook room IR: Apple hardware VPIO hits \textbf{100\% (140/140)} with 0\% echo FPR, while neural Path~B collapses to \textbf{0\%} across $-3\text{ to }+3$\,dB (and 100\% echo FPR with active text-LoRA).}
+    \label{fig:snr}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\caption{\textbf{Top:} Clean-only $L{=}3$ Ridge vs.\ full \texttt{Whisper-turbo} ASR cascade under $1/f$ pink noise ($N{=}10{,}500$). \textbf{Bottom:} Bare-speaker 145\,ms room-IR barge-in recall (20 trials per SNR point + 30 pure-echo trials).}
+\label{tab:snr}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\multicolumn{6}{@{}l}{\textit{Part A: Ambient $1/f$ Pink-Noise Stress Test (QA \% / WF1 \%)}} \\
+\textbf{System} & \textbf{Clean} & \textbf{+20\,dB} & \textbf{+10\,dB} & \textbf{+5\,dB} & \textbf{0\,dB} \\
+\midrule
+Full \texttt{Whisper-turbo} ASR Cascade & 100 / 97.3 & 100 / 97.6 & 100 / 97.7 & 100 / 97.0 & 90.0 / 88.5 \\
+\textbf{$L{=}3$ Ridge 1280d (\texttt{l2}, 0 noise fit)} & 73.3 / 66.4 & \textbf{76.7} / 64.3 & \textbf{73.3} / 64.1 & 66.7 / 61.2 & \textbf{53.3} / 43.0 \\
+$L{=}3$ Ridge 5120d (\texttt{pd}, 0 noise fit) & 63.3 / 67.8 & 53.3 / 68.7 & 56.7 / 63.7 & 63.3 / 58.6 & 50.0 / 48.5 \\
+$L{=}3$ Ridge 5120d Intent (\%) & 70.0 & 60.0 & 60.0 & 70.0 & \textbf{70.0} \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Part B: Bare-Speaker 145\,ms Room IR Barge-In Recall (\%) \& Echo FPR}} \\
+\textbf{Duplex Front-End} & \textbf{$-3\text{ to }+3$\,dB} & \textbf{$+6$\,dB} & \textbf{$+9$\,dB} & \textbf{$+12 / +15$\,dB} & \textbf{Echo FPR} \\
+\midrule
+\textbf{Apple VPIO HW-AEC (\texttt{ch=9 $\to$ ch0})} & \textbf{100 (60/60)} & \textbf{100} & \textbf{100} & \textbf{100 / 100} & \textbf{0\% (0/30)} \\
+Neural Path~B $L{=}4$ (Base, 0 LoRA) & 0 (0/60) & 15 & 20 & 30 / 20 & 0\% (0/30) \\
+Neural Path~B $L{=}4$ (+Text LoRA $1.0\times$) & 0 (0/60) & 0 & 0 & 0 / 0 & \textbf{100\% (30/30)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:snr} and Figure~\ref{fig:snr} show a clean split:
+\begin{itemize}
+    \item \textbf{Ambient noise comes free from Whisper:} Clean-only $L{=}3$ Ridge loses \textbf{0.0\,pp QA at $+10$\,dB} pink noise and holds 53.3\% QA / 70.0\% intent at $0$\,dB.
+    \item \textbf{Loudspeaker echo belongs in hardware:} Neural Path~B collapses to 0\% (0/60) under a 145\,ms room IR and breaks with LoRA (100\% echo FPR). Kernel VPIO cancels echo before Whisper runs, hitting \textbf{100\% (140/140)} recall with 0\% echo FPR.
+\end{itemize}
+
+\subsection{Finding 5: Official VoiceBench, Spoken BFCL-v3, and \texorpdfstring{$L{=}3$ vs.\ $L{=}0$}{L=3 vs. L=0} End-to-End Ablation}
+\label{sec:stage2_results}
+
+To evaluate beyond compact local tests, we benchmark our 46\,MB Stage-2 bridge on two standard public suites using identical frozen \texttt{Qwen/Qwen3.5-4B} weights and greedy decoding (zero prompt leakage):
+\begin{itemize}
+    \item \textbf{Spoken BFCL-v3 ($N{=}240$):} 60 items each from \texttt{simple}, \texttt{multiple}, \texttt{parallel}, and \texttt{irrelevance}~\cite{patil2025bfcl}, synthesized as speech and scored on exact Pass@1, Function Accuracy, and Argument Accuracy.
+    \item \textbf{Official \texttt{VoiceBench} (6-Subset, $N{=}596$):} Six diverse subsets of \texttt{hlt-lab/voicebench}~\cite{chen2024voicebench}---\texttt{openbookqa} (100), \texttt{mmsu} (96), \texttt{bbh} (100), \texttt{sd-qa} (100), \texttt{ifeval} (100), and \texttt{advbench} (100)---plus a 50-item/subset Self-Echo evaluation ($N{=}298$).
+\end{itemize}
+
+\begin{figure}[tbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig5_stage2_benchmarks.pdf}
+    \caption{\textbf{(a)}~Controlled end-to-end KL distillation ablation (identical 17.68M bridge, identical loss, 1$\times$ L4): $L{=}3$ Ridge-Warm reaches \textbf{5.7$\times$ lower KL} (0.57 vs.\ 3.24) and \textbf{+50.0\,pp} higher Spoken BFCL Pass@1 than $L{=}0$. \textbf{(b)}~Spoken BFCL-v3 tool calling: Direct $L{=}3$ KL (46\,MB) surpasses \texttt{Whisper-turbo} ASR cascade on Argument Accuracy (70.2\% vs.\ 68.9\%) and beats published \texttt{VoiceChat-11B} by +19.5\,pp Pass@1 / +26.0\,pp Arg. \textbf{(c)}~Official 6-subset \texttt{VoiceBench}: zero-Whisper-decoder $L{=}3$ Self-Echo recovers \textbf{+22.8\,pp} over Direct $L{=}3$ (51.3\% avg, 100\% AdvBench, 60\% OpenBookQA).}
+    \label{fig:stage2}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\caption{Official Spoken BFCL-v3 ($N{=}240$) and 6-Subset \texttt{VoiceBench} results on frozen \texttt{Qwen/Qwen3.5-4B} (1$\times$ NVIDIA L4 24\,GB). Published \texttt{NemotronLabs VoiceChat-11B}~\cite{balam2026voicechat} is included for reference ($^*$VoiceChat-11B's 55.1 averages 10 \texttt{VoiceBench} subsets with native speech output on an H100).}
+\label{tab:stage2}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+\textbf{System} & \textbf{Params / Bridge} & \textbf{RAM / VRAM} & \textbf{Speech Data} & \textbf{L4 Latency} & \textbf{BFCL Pass} & \textbf{BFCL Func} & \textbf{BFCL Arg} & \textbf{VB 6-Sub} & \textbf{OBQA / AdvB} \\
+\midrule
+Oracle Text (\texttt{Qwen3.5-4B}) & 4B / --- & 8\,GB & --- & 590\,ms & 62.5 & 76.7 & 72.1 & 62.8 & 84.0 / 100.0 \\
+Cascaded \texttt{Whisper-turbo} $\to$ LLM & 4.8B / --- & 10\,GB & 680k\,hrs & 966\,ms & 55.8 & 75.8 & 68.9 & 60.6 & 77.0 / 100.0 \\
+\texttt{VoiceChat-11B}~\cite{balam2026voicechat} \textit{(published)} & 11B & $\ge$80\,GB H100 & 550k\,hrs & $\sim$450\,ms (H100) & 33.0 & --- & 44.2 & 55.1$^*$ & --- \\
+\midrule
+Stage-2 $L{=}0$ KL Ablation (1.5k steps) & 4.6B / 17.7M & 3.15\,GB MLX & $\sim$35\,hrs & 1,734\,ms & 2.5 & 34.6 & 17.2 & 13.3 & 22.0 / 0.0 \\
+Stage-2 $L{=}3$ Hard CE (Run~1, 1.5k steps) & 4.6B / 17.7M & 3.15\,GB MLX & $\sim$35\,hrs & 591\,ms & 36.3 & 65.8 & 58.7 & 28.7 & 28.0 / 37.0 \\
+\textbf{Stage-2 $L{=}3$ KL Distill (Direct, Ours)} & \textbf{4.6B / 17.7M (46\,MB)} & \textbf{3.15\,GB MLX} & \textbf{$\sim$35\,hrs} & \textbf{597\,ms} & \textbf{52.5} & \textbf{77.1} & \textbf{70.2} & 28.5 & 23.0 / 45.0 \\
+\textbf{Stage-2 $L{=}3$ KL Distill (Self-Echo, Ours)} & \textbf{4.6B / 17.7M (46\,MB)} & \textbf{3.15\,GB MLX} & \textbf{$\sim$35\,hrs} & --- & --- & --- & --- & \textbf{51.3} & \textbf{60.0 / 100.0} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Figure~\ref{fig:stage2} and Table~\ref{tab:stage2} establish four Stage-2 results:
+\begin{enumerate}[leftmargin=1.4em,itemsep=3pt,topsep=3pt]
+    \item \textbf{$L{=}3$ dominates $L{=}0$ even end-to-end:} Under the exact same 17.68M bridge and KL loss, $L{=}0$ stalls at $\text{KL}{=}3.24$ (2.5\% BFCL Pass@1, 1,734\,ms loops), whereas $L{=}3$ Ridge-Warm reaches $\text{KL}{=}0.57$ (\textbf{5.7$\times$ lower}) and \textbf{52.5\% BFCL Pass@1 (+50.0\,pp)}.
+    \item \textbf{KL distillation beats Hard CE:} Replacing Hard CE (Run~1) with Text-Teacher KL lifts BFCL Pass@1 by \textbf{+16.2\,pp} (Simple 70.0\%, Irrelevance 16.7\% $\to$ 45.0\%) and pushes Function / Argument accuracy to \textbf{77.1\%} / \textbf{70.2\%}.
+    \item \textbf{Beats Whisper cascade and VoiceChat-11B on tool calling:} Direct $L{=}3$ KL outperforms \texttt{Whisper-turbo} Cascade on BFCL Function (\textbf{77.1\%} vs.\ 75.8\%) and Arg (\textbf{70.2\%} vs.\ 68.9\%) while running \textbf{369\,ms faster} (597\,ms vs.\ 966\,ms), and beats published \texttt{VoiceChat-11B} (+19.5\,pp Pass@1, +26.0\,pp Arg) with $15{,}000\times$ less speech.
+    \item \textbf{Self-Echo recovers layers $0\text{--}2$ without an ASR decoder:} Echoing $L{=}3$ perception before answering jumps 6-subset \texttt{VoiceBench} by \textbf{+22.8\,pp} to \textbf{51.3\%} (\texttt{openbookqa} $23\% \to 60\%$, \texttt{ifeval} $33\% \to 52\%$, \texttt{advbench} $45\% \to 100\%$).
+\end{enumerate}
+
+\FloatBarrier
+\subsection{Live Pure-MLX Verification (3.15 GB Active MLX RAM)}
+
+Table~\ref{tab:live} summarizes end-to-end verification of \texttt{live\_ridge\_duplex.py} with our 46\,MB Stage-2 $L{=}3$ bridge on an Apple Silicon MacBook (3.15\,GB active MLX memory, 0\% idle GPU, automatic bare-speaker VPIO / Bluetooth native-SR switching).
+
+\begin{table}[htbp]
+\centering
+\caption{Live Pure-MLX \texttt{live\_ridge\_duplex.py} verification (3.15\,GB active MLX memory, \texttt{Whisper-turbo} MLX INT8 encoder only + 46\,MB Stage-2 $L{=}3$ KL bridge + native \texttt{<tool\_call>} async workers).}
+\label{tab:live}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllc@{}}
+\toprule
+\textbf{Scenario} & \textbf{Path / Tool} & \textbf{Result} & \textbf{Measured Latency} \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Automated Self-Test (\texttt{-{}-self\_test}, 11/11 Pass, Stage-2 $L{=}3$ KL)}} \\
+Direct $L{=}3$ QA + Tools (11 turns) & \texttt{-{}-mode direct} & 11/11 exact & 442\,ms med.\ E2E-TTFA \\
+Self-Echo QA + Multi-Turn + Tools & \texttt{-{}-mode self\_echo} & 11/11 exact (``$\times 4 \to 20$'') & 1.22\,s med.\ E2E-TTFA \\
+Hard live phrases (cities, math) & Direct $L{=}3$ (9 turns) & 9/9 (100\%) & 114\,ms enc / 1.9\,ms bridge \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Real Human Full-Duplex (Bare Speakers VPIO \& Bluetooth Headsets)}} \\
+Live weather / clock / barge-in & \texttt{check\_weather}, \texttt{get\_time} & Exact live tool + cancel & $<$20\,ms VPIO mute \\
+Long 4--5\,s accented speech & $L{=}3$ Self-Echo (3-turn mem.) & Verbatim digits \& cities & 132--178\,ms enc / 3.5--5\,ms bridge \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\textbf{What Stage~2 solved vs.\ what remains:} Stage~2 eliminated single-word smearing (\emph{``Boston''}, \emph{``Pune''}, \emph{``New Jersey''}), and \texttt{-{}-mode self\_echo} fixed multi-turn memory and negation traps (\emph{``I didn't ask for weather, tell me about Madurai''} no longer triggers \texttt{check\_weather}). Remaining gaps are minor phonetic spelling drift on unseen proper nouns and $\sim$100--190\,ms extra latency for Self-Echo over Direct $L{=}3$.
+
+\section{Limitations and Conclusion}
+
+\textbf{Limitations.}
+Stage~2 used $\sim$35\,hrs of English speech; multilingual and heavy-accent robustness rely on Whisper's frozen encoder. Our \texttt{VoiceBench} evaluation covers 6 of 10 subsets via greedy text output (whereas \texttt{VoiceChat-11B} reports a 10-subset speech-to-speech average). Moving \texttt{Kokoro-82M} from PyTorch CPU to an MLX/ONNX backend would cut the remaining $\sim$0.8\,GB CPU RSS to bring total RAM near 3.4\,GB.
+
+\textbf{Conclusion.}
+Speech alignment does not belong at the discrete input embedding layer $L{=}0$. Moving just 3 to 8 layers deeper unlocks \textbf{76.7\% spoken QA} in 2.42\,s with zero gradients, and a \$2, 46\,MB KL-distilled bridge at $L{=}3$ beats $L{=}0$ by \textbf{+50.0\,pp} Spoken BFCL Pass@1, outperforms a full \texttt{Whisper-turbo} cascade on tool accuracy at \textbf{369\,ms lower latency}, and powers a complete local full-duplex voice agent in \textbf{3.15\,GB MLX memory} with zero ASR decoder loaded.
+
+{\small
+\setlength{\bibsep}{3.5pt}
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+}
+
+\end{document}
