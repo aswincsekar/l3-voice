@@ -171,7 +171,7 @@ Hands-free bare-speaker voice agents must ignore their own TTS output yet stop i
 Software PBFDAF~\cite{soo1990pbfdaf} also drifted under macOS callback jitter. The simple fix is separation of concerns: cancel echo in macOS kernel DSP and keep the LLM 100\% frozen. Our 82\,KB Swift bridge (\texttt{vpio\_duplex.swift}) enables Apple \texttt{VoiceProcessingIO} (VPIO) on both mic and speaker. One macOS gotcha: dual-node VPIO outputs a 9-channel 48\,kHz tap (\texttt{ch=9}) whose default \texttt{AVAudioConverter} downmix produces $-120$\,dBFS zeros; reading \texttt{floatChannelData[0]} directly with 3:1 decimation fixes it, yielding a \textbf{$-68.3$\,dBFS} echo floor (vs.\ $-66.2$\,dBFS quiet room) and $<20$\,ms hardware mute.
 
 \subsection{Live Pure-MLX Agent \& Developer Recipe}
-Our live agent (\texttt{live\_ridge\_duplex.py}, Figure~\ref{fig:arch}a) runs locally on Apple Silicon with zero Whisper decoder:
+Our live agent (\texttt{l3voice\_live.py}, Figure~\ref{fig:arch}a) runs locally on Apple Silicon with zero Whisper decoder:
 \begin{enumerate}[leftmargin=1.4em,itemsep=3pt,topsep=3pt]
     \item \textbf{Audio Front-End:} Bare speakers use Apple VPIO hardware AEC (160\,ms barge-in VAD, $<20$\,ms mute). Bluetooth headsets with mismatched HFP/A2DP rates (e.g., 16\,kHz mic / 44.1\,kHz output, where VPIO stalls) auto-switch to independent native-rate streams with click-free fractional resampling.
     \item \textbf{Encoder-Only $L{=}3$ Bridge:} Frozen \texttt{whisper-turbo} runs encoder-only in MLX INT8 into either Stage-1 Ridge (3.45\,GB baseline) or our 46\,MB Stage-2 bridge (\textbf{3.15\,GB active MLX} + $\sim$0.7--1.5\,GB CPU RSS for \texttt{Kokoro-82M}; 0\% idle GPU).
@@ -439,11 +439,11 @@ Figure~\ref{fig:stage2} and Table~\ref{tab:stage2} establish four Stage-2 result
 \FloatBarrier
 \subsection{Live Pure-MLX Verification (3.15 GB Active MLX RAM)}
 
-Table~\ref{tab:live} summarizes end-to-end verification of \texttt{live\_ridge\_duplex.py} with our 46\,MB Stage-2 $L{=}3$ bridge on an Apple Silicon MacBook (3.15\,GB active MLX memory, 0\% idle GPU, automatic bare-speaker VPIO / Bluetooth native-SR switching).
+Table~\ref{tab:live} summarizes end-to-end verification of \texttt{l3voice\_live.py} with our 46\,MB Stage-2 $L{=}3$ bridge on an Apple Silicon MacBook (3.15\,GB active MLX memory, 0\% idle GPU, automatic bare-speaker VPIO / Bluetooth native-SR switching).
 
 \begin{table}[htbp]
 \centering
-\caption{Live Pure-MLX \texttt{live\_ridge\_duplex.py} verification (3.15\,GB active MLX memory, \texttt{Whisper-turbo} MLX INT8 encoder only + 46\,MB Stage-2 $L{=}3$ KL bridge + native \texttt{<tool\_call>} async workers).}
+\caption{Live Pure-MLX \texttt{l3voice\_live.py} verification (3.15\,GB active MLX memory, \texttt{Whisper-turbo} MLX INT8 encoder only + 46\,MB Stage-2 $L{=}3$ KL bridge + native \texttt{<tool\_call>} async workers).}
 \label{tab:live}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lllc@{}}
